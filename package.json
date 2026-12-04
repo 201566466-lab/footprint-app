@@ -1,0 +1,27 @@
+{
+  "name": "footprint-tracker",
+  "version": "1.0.0",
+  "description": "足迹记录与统计 App - 自研轨迹追踪工具（iOS Capacitor + Vite）",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "add:ios": "cap add ios",
+    "sync": "cap sync",
+    "open:ios": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.3.7",
+    "@capacitor/geolocation": "^8.2.6"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
+    "vite": "^7.3.8"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}
