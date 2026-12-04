@@ -40,14 +40,10 @@ jobs:
           print('Info.plist 权限已写入')
           PY
 
-      - name: 安装 CocoaPods 依赖
-        working-directory: ios/App
-        run: pod install --repo-update
-
       - name: 编译未签名 App（供越狱设备安装）
         working-directory: ios/App
         run: |
-          xcodebuild -workspace App.xcworkspace \
+          xcodebuild -project App.xcodeproj \
             -scheme App \
             -configuration Release \
             -sdk iphoneos \
