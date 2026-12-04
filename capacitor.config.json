@@ -1,0 +1,8 @@
+{
+  "appId": "com.tt.footprint",
+  "appName": "足迹记录",
+  "webDir": "dist",
+  "plugins": {
+    "Geolocation": {}
+  }
+}
