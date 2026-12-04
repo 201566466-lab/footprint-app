@@ -1,0 +1,69 @@
+name: Build IPA (越狱设备 / AppSync)
+
+# 手动触发：进入 Actions 标签 → 选择此工作流 → Run workflow
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14          # GitHub 免费提供 macOS 云主机
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 安装依赖
+        run: npm install
+
+      - name: 构建 Web 资源
+        run: npm run build
+
+      - name: 生成 iOS 工程
+        run: npx cap add ios
+
+      - name: 写入定位权限与后台模式
+        run: |
+          python3 - <<'PY'
+          import plistlib
+          path = 'ios/App/App/Info.plist'
+          with open(path, 'rb') as f:
+              d = plistlib.load(f)
+          d['NSLocationWhenInUseUsageDescription'] = '需要定位权限来记录你的出行轨迹'
+          d['NSLocationAlwaysAndWhenInUseUsageDescription'] = '需要在后台持续记录轨迹，以便完整保存行程'
+          d['UIBackgroundModes'] = ['location']
+          with open(path, 'wb') as f:
+              plistlib.dump(d, f)
+          print('Info.plist 权限已写入')
+          PY
+
+      - name: 编译未签名 App（供越狱设备安装）
+        run: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: 打包成 IPA
+        run: |
+          APP_PATH=$(find ios/App/build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "App 路径: $APP_PATH"
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry footprint-unsigned.ipa Payload
+          ls -lh footprint-unsigned.ipa
+
+      - name: 上传 IPA 供下载
+        uses: actions/upload-artifact@v4
+        with:
+          name: footprint-unsigned-ipa
+          path: footprint-unsigned.ipa
+          retention-days: 30
