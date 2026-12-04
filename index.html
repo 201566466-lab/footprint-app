@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#12151c">
+  <title>足迹记录</title>
+</head>
+<body>
+
+  <!-- 顶部状态栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">◎</span>
+      <span class="brand-name">足迹记录</span>
+    </div>
+    <div class="status-pills">
+      <span id="gpsPill" class="pill pill-gray">定位未启动</span>
+      <span id="recPill" class="pill pill-gray">未记录</span>
+    </div>
+  </header>
+
+  <main class="page">
+
+    <!-- 控制区 -->
+    <section class="control-panel card">
+      <div class="control-buttons">
+        <button id="btnStart" class="btn btn-primary">▶ 开始记录</button>
+        <button id="btnPause" class="btn btn-warn" disabled>❚❚ 暂停</button>
+        <button id="btnStop" class="btn btn-ok" disabled>■ 结束保存</button>
+      </div>
+      <div id="gpsInfo" class="gps-info">等待定位权限 · 精度 -- m</div>
+    </section>
+
+    <!-- 实时数据 -->
+    <section class="dashboard">
+      <div class="stat-card card">
+        <div class="stat-label">本次里程</div>
+        <div class="stat-value red" id="statDistance">0.00 <small>km</small></div>
+      </div>
+      <div class="stat-card card">
+        <div class="stat-label">记录时长</div>
+        <div class="stat-value" id="statDuration">00:00:00</div>
+      </div>
+      <div class="stat-card card">
+        <div class="stat-label">当前速度</div>
+        <div class="stat-value" id="statSpeed">0.0 <small>km/h</small></div>
+      </div>
+      <div class="stat-card card">
+        <div class="stat-label">轨迹点数</div>
+        <div class="stat-value" id="statPoints">0 <small>个</small></div>
+      </div>
+    </section>
+
+    <!-- 出行方式统计表 -->
+    <section class="card">
+      <div class="card-title">
+        <span>出行方式统计</span>
+        <span class="card-subtitle" id="modeSummary">本次记录</span>
+      </div>
+      <table class="data-table" id="modeTable">
+        <thead>
+          <tr>
+            <th>方式</th>
+            <th>里程</th>
+            <th>时长</th>
+            <th>占比</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-mode="walk"><td><span class="dot dot-walk"></span>步行</td><td>0.00 km</td><td>00:00</td><td>0%</td></tr>
+          <tr data-mode="bike"><td><span class="dot dot-bike"></span>骑行</td><td>0.00 km</td><td>00:00</td><td>0%</td></tr>
+          <tr data-mode="drive"><td><span class="dot dot-drive"></span>驾车</td><td>0.00 km</td><td>00:00</td><td>0%</td></tr>
+          <tr data-mode="static"><td><span class="dot dot-static"></span>静止</td><td>0.00 km</td><td>00:00</td><td>0%</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 历史轨迹列表 -->
+    <section class="card">
+      <div class="card-title">
+        <span>历史轨迹</span>
+        <span class="card-subtitle" id="historyCount">共 0 条</span>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table" id="historyTable">
+          <thead>
+            <tr>
+              <th>日期</th>
+              <th>里程</th>
+              <th>时长</th>
+              <th>主要方式</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="empty-row"><td colspan="4">暂无记录，点击「开始记录」创建第一条轨迹</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 演示模式（浏览器预览用） -->
+    <section class="card demo-card" id="demoCard">
+      <div class="card-title"><span>预览工具</span><span class="card-subtitle">仅浏览器调试用</span></div>
+      <div class="demo-controls">
+        <label class="switch-row">
+          <span>演示模式（模拟 GPS 轨迹）</span>
+          <input type="checkbox" id="demoToggle">
+        </label>
+        <button id="btnClearAll" class="btn btn-ghost btn-sm">清空所有记录</button>
+      </div>
+    </section>
+
+    <footer class="footer">足迹记录 v1.0 · 本地存储 · 隐私优先</footer>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
