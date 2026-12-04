@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#12151c">
-  <title>足迹记录</title>
+  <title>足迹记录 · 自动</title>
 </head>
 <body>
 
@@ -16,18 +16,30 @@
     </div>
     <div class="status-pills">
       <span id="gpsPill" class="pill pill-gray">定位未启动</span>
-      <span id="recPill" class="pill pill-gray">未记录</span>
+      <span id="autoPill" class="pill pill-gray">自动记录中</span>
     </div>
   </header>
 
   <main class="page">
 
+    <!-- 自动记录状态横幅 -->
+    <section class="auto-banner">
+      <div class="auto-banner-left">
+        <div class="auto-title">🚶 自动记录已开启</div>
+        <div class="auto-sub">打开即记录，锁屏后台持续，静止 10 分钟自动保存</div>
+      </div>
+      <div class="auto-today">
+        <div class="auto-today-label">今日累计</div>
+        <div class="auto-today-value" id="todayDistance">0.00 km</div>
+        <div class="auto-today-sub" id="segmentDuration">00:00:00</div>
+      </div>
+    </section>
+
     <!-- 控制区 -->
     <section class="control-panel card">
       <div class="control-buttons">
-        <button id="btnStart" class="btn btn-primary">▶ 开始记录</button>
-        <button id="btnPause" class="btn btn-warn" disabled>❚❚ 暂停</button>
-        <button id="btnStop" class="btn btn-ok" disabled>■ 结束保存</button>
+        <button id="btnPause" class="btn btn-warn">❚❚ 暂停记录</button>
+        <button id="btnSegment" class="btn btn-ok">↩ 立即保存分段</button>
       </div>
       <div id="gpsInfo" class="gps-info">等待定位权限 · 精度 -- m</div>
     </section>
@@ -35,11 +47,11 @@
     <!-- 实时数据 -->
     <section class="dashboard">
       <div class="stat-card card">
-        <div class="stat-label">本次里程</div>
+        <div class="stat-label">当前段里程</div>
         <div class="stat-value red" id="statDistance">0.00 <small>km</small></div>
       </div>
       <div class="stat-card card">
-        <div class="stat-label">记录时长</div>
+        <div class="stat-label">当前段时长</div>
         <div class="stat-value" id="statDuration">00:00:00</div>
       </div>
       <div class="stat-card card">
@@ -56,7 +68,7 @@
     <section class="card">
       <div class="card-title">
         <span>出行方式统计</span>
-        <span class="card-subtitle" id="modeSummary">本次记录</span>
+        <span class="card-subtitle">当前段</span>
       </div>
       <table class="data-table" id="modeTable">
         <thead>
@@ -93,7 +105,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr class="empty-row"><td colspan="4">暂无记录，点击「开始记录」创建第一条轨迹</td></tr>
+            <tr class="empty-row"><td colspan="4">暂无记录 · 自动记录已启动，行程结束后会自动保存至此</td></tr>
           </tbody>
         </table>
       </div>
@@ -111,7 +123,7 @@
       </div>
     </section>
 
-    <footer class="footer">足迹记录 v1.0 · 本地存储 · 隐私优先</footer>
+    <footer class="footer">足迹记录 v2.0 自动版 · 本地存储 · 隐私优先</footer>
   </main>
 
   <script type="module" src="/src/main.js"></script>
