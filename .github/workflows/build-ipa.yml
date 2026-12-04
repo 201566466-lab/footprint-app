@@ -1,12 +1,12 @@
 name: Build IPA (越狱设备 / AppSync)
 
-# 手动触发：进入 Actions 标签 → 选择此工作流 → Run workflow
 on:
   workflow_dispatch:
 
 jobs:
   build:
-    runs-on: macos-14          # GitHub 免费提供 macOS 云主机
+    runs-on: macos-14
+    timeout-minutes: 30
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
@@ -40,9 +40,13 @@ jobs:
           print('Info.plist 权限已写入')
           PY
 
+      - name: 安装 CocoaPods 依赖
+        working-directory: ios/App
+        run: pod install --repo-update
+
       - name: 编译未签名 App（供越狱设备安装）
+        working-directory: ios/App
         run: |
-          cd ios/App
           xcodebuild -workspace App.xcworkspace \
             -scheme App \
             -configuration Release \
@@ -56,6 +60,7 @@ jobs:
         run: |
           APP_PATH=$(find ios/App/build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
           echo "App 路径: $APP_PATH"
+          if [ -z "$APP_PATH" ]; then echo "未找到 .app 产物"; exit 1; fi
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
           zip -qry footprint-unsigned.ipa Payload
