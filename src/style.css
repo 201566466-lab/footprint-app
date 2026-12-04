@@ -1,0 +1,148 @@
+:root {
+  --bg: #12151c;
+  --card: #1c212b;
+  --card-2: #232936;
+  --line: #2f3747;
+  --text: #e8ecf2;
+  --text-dim: #98a2b3;
+  --red: #ff4d4f;
+  --red-dim: #7a2426;
+  --green: #28c76f;
+  --green-dim: #155c37;
+  --amber: #faad14;
+  --blue: #4c9aff;
+  --radius: 10px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+  overscroll-behavior: none;
+}
+
+/* 顶部 */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--safe-top) + 10px) 14px 10px;
+  background: rgba(18, 21, 28, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 8px; }
+.brand-icon { color: var(--red); font-size: 20px; font-weight: bold; }
+.brand-name { font-size: 16px; font-weight: 700; letter-spacing: 0.5px; }
+.status-pills { display: flex; gap: 6px; }
+.pill {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pill-gray { background: #2a3040; color: var(--text-dim); }
+.pill-red  { background: var(--red-dim); color: #ffb3b4; }
+.pill-green{ background: var(--green-dim); color: #8ce8b4; }
+.pill-amber{ background: #5c4400; color: #ffd980; }
+
+/* 页面容器 */
+.page { padding: 12px 12px calc(var(--safe-bottom) + 24px); display: flex; flex-direction: column; gap: 12px; }
+
+/* 卡片 */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+.card-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.card-subtitle { font-size: 11px; color: var(--text-dim); font-weight: 400; }
+
+/* 控制按钮 */
+.control-panel { padding: 12px; }
+.control-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.btn {
+  border: none;
+  border-radius: 8px;
+  padding: 11px 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.05s;
+  font-family: inherit;
+}
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.btn-primary { background: var(--red); }
+.btn-warn    { background: #d48806; }
+.btn-ok      { background: var(--green); }
+.btn-ghost   { background: transparent; border: 1px solid var(--line); color: var(--text-dim); }
+.btn-sm { padding: 7px 10px; font-size: 12px; }
+.gps-info { margin-top: 9px; font-size: 11px; color: var(--text-dim); text-align: center; }
+
+/* 数据面板 */
+.dashboard { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.stat-card { padding: 12px; }
+.stat-label { font-size: 11px; color: var(--text-dim); margin-bottom: 4px; }
+.stat-value { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.5px; }
+.stat-value.red { color: var(--red); }
+.stat-value small { font-size: 11px; font-weight: 500; color: var(--text-dim); margin-left: 2px; }
+
+/* 表格 */
+.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.data-table th {
+  text-align: right;
+  color: var(--text-dim);
+  font-weight: 600;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.data-table th:first-child, .data-table td:first-child { text-align: left; }
+.data-table td {
+  text-align: right;
+  padding: 8px 4px;
+  border-bottom: 1px solid #262d3a;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.data-table tbody tr:last-child td { border-bottom: none; }
+.table-scroll { max-height: 260px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.empty-row td { text-align: center; color: var(--text-dim); padding: 20px 4px; font-size: 12px; }
+
+/* 出行方式圆点 */
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.dot-walk  { background: var(--blue); }
+.dot-bike  { background: var(--amber); }
+.dot-drive { background: var(--red); }
+.dot-static{ background: var(--text-dim); }
+
+/* 演示模式 */
+.demo-card { background: transparent; border-style: dashed; }
+.demo-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.switch-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-dim); }
+.switch-row input { width: 18px; height: 18px; accent-color: var(--red); }
+
+.footer { text-align: center; font-size: 11px; color: #5c6577; padding: 8px 0 4px; }
