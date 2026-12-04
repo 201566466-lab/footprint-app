@@ -146,3 +146,25 @@ html, body {
 .switch-row input { width: 18px; height: 18px; accent-color: var(--red); }
 
 .footer { text-align: center; font-size: 11px; color: #5c6577; padding: 8px 0 4px; }
+
+/* 自动记录横幅 */
+.auto-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: linear-gradient(135deg, #2a1a1d, #1c212b);
+  border: 1px solid var(--red-dim);
+  border-radius: var(--radius);
+  padding: 14px 14px;
+}
+.auto-banner-left { flex: 1; min-width: 0; }
+.auto-title { font-size: 15px; font-weight: 800; color: #ff8f90; margin-bottom: 4px; }
+.auto-sub { font-size: 11px; color: var(--text-dim); line-height: 1.5; }
+.auto-today { text-align: right; flex-shrink: 0; }
+.auto-today-label { font-size: 10px; color: var(--text-dim); }
+.auto-today-value { font-size: 20px; font-weight: 800; color: var(--red); font-variant-numeric: tabular-nums; }
+.auto-today-sub { font-size: 10px; color: var(--text-dim); font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+/* 两按钮布局 */
+.control-buttons { grid-template-columns: repeat(2, 1fr); }
