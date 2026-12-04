@@ -1,21 +1,25 @@
-/* 定位封装层：Capacitor Geolocation 插件（真机 + 浏览器 Web API 自动兼容）+ 演示模式 */
+/* 定位封装层：Capacitor Geolocation（真机原生后台定位 / 浏览器 Web API）+ 演示模式 */
 import { Geolocation } from '@capacitor/geolocation';
 import { Capacitor } from '@capacitor/core';
+import { App as CapApp } from '@capacitor/app';
 
-let nativeWatcherId = null;
+let watchId = null;
 let demoTimer = null;
 let demoIndex = 0;
 let demoPrev = null;
 let onPos = null;
 let onErr = null;
+let onResume = null;   // App 回到前台的回调
+let running = false;
 
 const isNative = Capacitor.isNativePlatform();
 
-// 演示模式：沿虚拟路线模拟 GPS 点（步行 → 骑行 → 驾车）
+// 演示模式：模拟连续移动（步行→骑行→驾车循环），用于浏览器验证自动分段
 const demoProfile = [
   { speed: 1.2, seconds: 12 },
   { speed: 5.0, seconds: 16 },
-  { speed: 15, seconds: 18 }
+  { speed: 15, seconds: 18 },
+  { speed: 0,   seconds: 12 }   // 静止段，验证自动分段
 ];
 
 function demoNext() {
@@ -24,7 +28,7 @@ function demoNext() {
     acc += demoProfile[i].seconds;
     if (demoIndex < acc) { seg = demoProfile[i]; break; }
   }
-  if (!seg) seg = demoProfile[demoProfile.length - 1];
+  if (!seg) { demoIndex = 0; seg = demoProfile[0]; }
 
   if (!demoPrev) {
     demoPrev = { lat: 39.9087, lng: 116.3975, t: Date.now() };
@@ -36,17 +40,27 @@ function demoNext() {
     demoPrev = { lat: demoPrev.lat + dLat, lng: demoPrev.lng + dLng, t: demoPrev.t + 1000 };
   }
   demoIndex++;
-
   if (onPos) onPos({ lat: demoPrev.lat, lng: demoPrev.lng, accuracy: 8, speed: seg.speed, timestamp: demoPrev.t });
 }
+
+// 监听 App 回到前台（Web 环境下 Capacitor App 插件可能无实现，做容错）
+try {
+  CapApp.addListener('appStateChange', ({ isActive }) => {
+    if (isActive && onResume) onResume();
+  });
+} catch (e) {}
 
 export const Geo = {
   isNative: () => isNative,
 
-  async start(options, onPosition, onError) {
+  async start(options, onPosition, onError, onAppResume) {
     onPos = onPosition;
     onErr = onError;
+    onResume = onAppResume || null;
     const opts = options || {};
+
+    if (running) await this.stop();
+    running = true;
 
     if (opts.demo) {
       demoIndex = 0; demoPrev = null;
@@ -55,11 +69,10 @@ export const Geo = {
       return;
     }
 
-    await this.stop();
-
     try {
-      // Capacitor Geolocation 真机走原生后台定位，浏览器走 Web Geolocation API
-      nativeWatcherId = await Geolocation.watchPosition(
+      // 真机：原生持续后台定位（需 UIBackgroundModes=location + 始终授权）
+      // 浏览器：Web Geolocation API
+      watchId = await Geolocation.watchPosition(
         { enableHighAccuracy: true, timeout: 15000, maximumAge: 2000 },
         (pos, err) => {
           if (err) { if (onErr) onErr(err.message || '定位错误'); return; }
@@ -81,11 +94,19 @@ export const Geo = {
 
   async stop() {
     if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
-    if (nativeWatcherId !== null) {
-      try { await Geolocation.clearWatch({ id: nativeWatcherId }); } catch (e) {}
-      nativeWatcherId = null;
+    if (watchId !== null) {
+      try { await Geolocation.clearWatch({ id: watchId }); } catch (e) {}
+      watchId = null;
     }
-    onPos = null;
-    onErr = null;
+    running = false;
+  },
+
+  async requestPermissions() {
+    try {
+      const perm = await Geolocation.requestPermissions();
+      return perm;
+    } catch (e) {
+      return null;
+    }
   }
 };
