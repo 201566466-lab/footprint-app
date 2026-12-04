@@ -1,5 +1,6 @@
-/* 本地存储层：使用 localStorage 保存轨迹数据（纯本地，不上传） */
+/* 本地存储层：localStorage 保存轨迹与自动记录会话（纯本地，不上传） */
 const KEY_TRACKS = 'footprint_tracks_v1';
+const KEY_SESSION = 'footprint_auto_session_v1';
 
 function read(key, fallback) {
   try {
@@ -22,6 +23,7 @@ function write(key, value) {
 }
 
 export const Storage = {
+  // ---- 已保存轨迹 ----
   getAllTracks() {
     const list = read(KEY_TRACKS, []);
     return Array.isArray(list) ? list : [];
@@ -32,10 +34,14 @@ export const Storage = {
     return write(KEY_TRACKS, list);
   },
   deleteTrack(id) {
-    const list = this.getAllTracks().filter(t => t.id !== id);
-    return write(KEY_TRACKS, list);
+    return write(KEY_TRACKS, this.getAllTracks().filter(t => t.id !== id));
   },
   clearAll() {
     return write(KEY_TRACKS, []);
-  }
+  },
+
+  // ---- 自动记录会话（跨启动持久化） ----
+  getSession() { return read(KEY_SESSION, null); },
+  saveSession(session) { return write(KEY_SESSION, session); },
+  clearSession() { return write(KEY_SESSION, null); }
 };
