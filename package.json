@@ -15,12 +15,13 @@
   "dependencies": {
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.3.7",
-    "@capacitor/geolocation": "^8.2.6"
+    "@capacitor/geolocation": "^8.2.6",
+    "leaflet": "^1.9.4"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.3",
-    "vite": "^7.3.8",
-    "@capacitor/ios": "^8.6.3"
+    "@capacitor/ios": "^8.6.3",
+    "vite": "^7.3.8"
   },
   "allowScripts": {
     "esbuild@0.28.2": true
