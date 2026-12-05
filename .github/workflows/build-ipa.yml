@@ -1,4 +1,4 @@
-name: Build IPA (越狱设备 / AppSync)
+name: Build IPA (越狱设备 / AppSync / 含桌面小组件)
 
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
 jobs:
   build:
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
@@ -40,9 +40,17 @@ jobs:
           print('Info.plist 权限已写入')
           PY
 
-      - name: 编译未签名 App（供越狱设备安装）
+      - name: 注入桌面小组件（Widget target + 插件 + App Group）
+        run: |
+          gem install xcodeproj --no-document 2>/dev/null || true
+          ruby widget-src/inject_widget.rb
+
+      - name: 编译未签名 App（含小组件，供越狱设备安装）
         working-directory: ios/App
         run: |
+          echo "=== 可用 scheme ==="
+          xcodebuild -list -project App.xcodeproj
+          echo "=== 编译主 App + Widget ==="
           xcodebuild -project App.xcodeproj \
             -scheme App \
             -configuration Release \
@@ -57,6 +65,8 @@ jobs:
           APP_PATH=$(find ios/App/build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
           echo "App 路径: $APP_PATH"
           if [ -z "$APP_PATH" ]; then echo "未找到 .app 产物"; exit 1; fi
+          echo "=== 检查 Widget 是否被嵌入 ==="
+          find "$APP_PATH" -iname "*Widget*" -o -iname "*.appex" | head -10
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
           zip -qry footprint-unsigned.ipa Payload
