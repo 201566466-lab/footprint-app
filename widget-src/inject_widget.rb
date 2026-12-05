@@ -17,10 +17,10 @@ project = Xcodeproj::Project.open(PROJECT)
 app_target = project.targets.find { |t| t.name == 'App' }
 raise '未找到 App target' unless app_target
 
-# ============ 1. 复制 Swift 源文件到工程目录 ============
+# ============ 1. 复制 Swift 源文件到工程目录（与 AppDelegate.swift 同级）============
 FileUtils.mkdir_p("#{APP_DIR}/App/Widget")
-FileUtils.cp("#{WIDGET_SRC}/FootprintWidget.swift", "#{APP_DIR}/App/Widget/FootprintWidget.swift")
-FileUtils.cp("#{WIDGET_SRC}/WidgetDataPlugin.swift", "#{APP_DIR}/App/Widget/WidgetDataPlugin.swift")
+FileUtils.cp("#{WIDGET_SRC}/FootprintWidget.swift", "#{APP_DIR}/App/FootprintWidget.swift")
+FileUtils.cp("#{WIDGET_SRC}/WidgetDataPlugin.swift", "#{APP_DIR}/App/WidgetDataPlugin.swift")
 
 # ============ 2. 写 entitlements ============
 app_ent = "#{APP_DIR}/App/App.entitlements"
@@ -52,8 +52,10 @@ File.write(widget_ent, <<~XML)
 XML
 
 # ============ 3. 主 App target 加插件源文件 + App Group entitlement ============
-app_group = project.main_group.find_subpath('App/Widget', true)
-plugin_ref = app_group.new_reference('WidgetDataPlugin.swift')
+# Capacitor 工程的源码 group path = 'App'，AppDelegate.swift 就在其中
+src_group = project.main_group.find_subpath('App', true)
+plugin_ref = src_group.new_reference('WidgetDataPlugin.swift')
+plugin_ref.last_known_file_type = 'sourcecode.swift' if plugin_ref.respond_to?(:last_known_file_type=)
 app_target.add_file_references([plugin_ref])
 
 project.root_object.attributes['TargetAttributes'] ||= {}
@@ -72,8 +74,9 @@ end
 # ============ 4. 创建 Widget Extension target ============
 widget_target = project.new_target(:app_extension, 'FootprintWidget', :ios, '14.0')
 
-widget_group = project.main_group.find_subpath('App/Widget', true)
-widget_ref = widget_group.find_file_by_path('FootprintWidget.swift') || widget_group.new_reference('FootprintWidget.swift')
+# 复用 App 源码 group（path='App'），文件已复制到该目录
+widget_ref = src_group.find_file_by_path('FootprintWidget.swift') || src_group.new_reference('FootprintWidget.swift')
+widget_ref.last_known_file_type = 'sourcecode.swift' if widget_ref.respond_to?(:last_known_file_type=)
 
 # 添加源文件到 Widget target 的 Compile Sources
 widget_target.add_file_references([widget_ref])
