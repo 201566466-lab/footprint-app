@@ -31,11 +31,12 @@ html, body {
 }
 
 /* ============ 地图 ============ */
-#map { position: fixed; inset: 0; z-index: 0; background: #e8eaed; }
-.leaflet-container { font-family: inherit; }
+/* 兼容旧 iOS：不使用 inset 简写（需 iOS 14.1+），显式给出四边定位 + 宽高 */
+#map { position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: 0; background: #e8eaed; }
+.leaflet-container { font-family: inherit; width: 100%; height: 100%; }
 /* 瓦片灰度遮罩让浮层更清晰 */
 #map::after {
-  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 400;
+  content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; pointer-events: none; z-index: 400;
   box-shadow: inset 0 0 120px rgba(0,0,0,0.18);
 }
 
@@ -273,7 +274,7 @@ html, body {
 
 /* ============ 弹窗 ============ */
 .modal-mask {
-  position: fixed; inset: 0; z-index: 2000;
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: 2000;
   background: rgba(0,0,0,0.5);
   backdrop-filter: blur(4px);
   display: none; align-items: center; justify-content: center;
