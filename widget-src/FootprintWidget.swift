@@ -9,8 +9,6 @@ struct WidgetStats {
     var moveMinutes: Int
     var maxSpeed: String
 
-    static let empty = WidgetStats(date: "", distance: "0.00", stops: 0, moveMinutes: 0, maxSpeed: "0.00")
-
     init(dict: [String: Any]?) {
         let d = dict ?? [:]
         self.date = d["date"] as? String ?? ""
