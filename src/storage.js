@@ -1,6 +1,7 @@
-/* 本地存储层：localStorage 保存轨迹与自动记录会话（纯本地，不上传） */
+/* 本地存储层：localStorage 保存轨迹、自动记录会话与设置（纯本地，不上传） */
 const KEY_TRACKS = 'footprint_tracks_v1';
 const KEY_SESSION = 'footprint_auto_session_v1';
+const KEY_SETTINGS = 'footprint_settings_v1';
 
 function read(key, fallback) {
   try {
@@ -11,7 +12,6 @@ function read(key, fallback) {
     return fallback;
   }
 }
-
 function write(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
@@ -22,6 +22,8 @@ function write(key, value) {
   }
 }
 
+const DEFAULT_SETTINGS = { locMode: 'power', mapMode: 'normal' };
+
 export const Storage = {
   // ---- 已保存轨迹 ----
   getAllTracks() {
@@ -31,17 +33,20 @@ export const Storage = {
   saveTrack(track) {
     const list = this.getAllTracks();
     list.unshift(track);
-    return write(KEY_TRACKS, list);
+    // 最多保留 500 段，避免 localStorage 撑爆
+    return write(KEY_TRACKS, list.slice(0, 500));
   },
   deleteTrack(id) {
     return write(KEY_TRACKS, this.getAllTracks().filter(t => t.id !== id));
   },
-  clearAll() {
-    return write(KEY_TRACKS, []);
-  },
+  clearAll() { return write(KEY_TRACKS, []); },
 
-  // ---- 自动记录会话（跨启动持久化） ----
+  // ---- 自动记录会话 ----
   getSession() { return read(KEY_SESSION, null); },
   saveSession(session) { return write(KEY_SESSION, session); },
-  clearSession() { return write(KEY_SESSION, null); }
+  clearSession() { return write(KEY_SESSION, null); },
+
+  // ---- 设置 ----
+  getSettings() { return Object.assign({}, DEFAULT_SETTINGS, read(KEY_SETTINGS, {})); },
+  saveSettings(s) { return write(KEY_SETTINGS, Object.assign({}, DEFAULT_SETTINGS, s)); }
 };
