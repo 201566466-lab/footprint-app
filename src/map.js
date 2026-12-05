@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import { wgs84ToGcj02 } from './coords.js';
 
 const GAODE_NORMAL = 'https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}';
+const GAODE_NORMAL_BAK = 'https://wprd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&style=7&x={x}&y={y}&z={z}';
 const GAODE_SAT = 'https://webst0{s}.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}';
 
 let map = null;
@@ -11,6 +12,33 @@ let liveLayer = null;      // 当前段轨迹
 let liveLine = null;
 let meMarker = null;
 let historyLayer = null;
+let curTileLayer = null;
+let tileErrCount = 0;      // 连续瓦片错误计数
+let usingBackup = false;   // 是否已切到备用源
+
+// 创建瓦片层并附带失败兜底：连续多次加载失败时自动切到备用域名
+function makeTileLayer(mode) {
+  const url = mode === 'sat' ? GAODE_SAT : (usingBackup ? GAODE_NORMAL_BAK : GAODE_NORMAL);
+  const layer = L.tileLayer(url, { subdomains: '1234', maxZoom: 19 });
+  layer.on('tileerror', () => {
+    tileErrCount += 1;
+    // 连续 6 次失败且尚未切换 -> 换备用域名重新加载
+    if (tileErrCount >= 6 && !usingBackup && mode !== 'sat') {
+      usingBackup = true;
+      tileErrCount = 0;
+      if (map && curTileLayer) map.removeLayer(curTileLayer);
+      curTileLayer = makeTileLayer('normal').addTo(map);
+      curTileLayer.bringToBack();
+    }
+  });
+  layer.on('tileload', () => { tileErrCount = 0; });
+  return layer;
+}
+
+// 多次刷新容器尺寸，兼容 Cordova/Capacitor WebView 首次布局延迟导致的地图塌陷
+function scheduleInvalidate() {
+  [0, 80, 250, 600, 1200].forEach(ms => setTimeout(() => { if (map) map.invalidateSize(); }, ms));
+}
 
 export const MapView = {
   init(el, opts = {}) {
@@ -22,17 +50,20 @@ export const MapView = {
       zoomControl: false,
       attributionControl: false
     });
-    L.tileLayer(GAODE_NORMAL, { subdomains: '1234', maxZoom: 19 }).addTo(map);
+    curTileLayer = makeTileLayer('normal').addTo(map);
     liveLayer = L.layerGroup().addTo(map);
     historyLayer = L.layerGroup().addTo(map);
+    scheduleInvalidate();
     return map;
   },
 
   setMode(mode) {
     if (!map) return;
-    map.eachLayer(l => { if (l instanceof L.TileLayer) map.removeLayer(l); });
-    const url = mode === 'sat' ? GAODE_SAT : GAODE_NORMAL;
-    L.tileLayer(url, { subdomains: '1234', maxZoom: 19 }).addTo(map).bringToBack();
+    if (curTileLayer) { map.removeLayer(curTileLayer); curTileLayer = null; }
+    tileErrCount = 0;
+    curTileLayer = makeTileLayer(mode).addTo(map);
+    curTileLayer.bringToBack();
+    scheduleInvalidate();
   },
 
   // 更新当前段轨迹：points 为 WGS-84 [{lat,lng}]
