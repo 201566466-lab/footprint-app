@@ -4,127 +4,148 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#12151c">
-  <title>足迹记录 · 自动</title>
+  <title>足迹记录</title>
 </head>
 <body>
 
-  <!-- 顶部状态栏 -->
+  <!-- 全屏地图背景 -->
+  <div id="map"></div>
+
+  <!-- 顶部悬浮栏 -->
   <header class="topbar">
-    <div class="brand">
-      <span class="brand-icon">◎</span>
-      <span class="brand-name">足迹记录</span>
-    </div>
-    <div class="status-pills">
-      <span id="gpsPill" class="pill pill-gray">定位未启动</span>
-      <span id="autoPill" class="pill pill-gray">自动记录中</span>
-    </div>
+    <button class="icon-btn" id="btnMenu" aria-label="菜单">☰</button>
+    <div class="record-pill" id="recordPill">● 正在记录中 · 省电</div>
+    <button class="icon-btn" id="btnModeShort" aria-label="模式">⌖</button>
   </header>
 
-  <main class="page">
+  <!-- 海拔浮标 -->
+  <div class="altitude-badge" id="altitudeBadge">
+    <div class="altitude-value" id="altitudeValue">--</div>
+    <div class="altitude-unit">海拔 m</div>
+  </div>
 
-    <!-- 自动记录状态横幅 -->
-    <section class="auto-banner">
-      <div class="auto-banner-left">
-        <div class="auto-title">🚶 自动记录已开启</div>
-        <div class="auto-sub">打开即记录，锁屏后台持续，静止 10 分钟自动保存</div>
+  <!-- 左下数据浮层 -->
+  <div class="data-float card" id="dataFloat">
+    <div class="track-mode-row" id="trackModeBtn">
+      <span class="track-mode-label">轨迹模式</span>
+      <span class="track-mode-val" id="trackModeVal">标准 ⇄</span>
+    </div>
+    <div class="float-stat"><span>总里程</span><b class="red" id="fTotalDist">0.00</b><i>公里</i></div>
+    <div class="float-stat"><span>最高时速</span><b id="fMaxSpeed">0.00</b><i>km/h</i></div>
+    <div class="float-stat"><span>移动时长</span><b id="fMoveTime">0时0分</b><i></i></div>
+    <div class="float-stat"><span>共停留</span><b id="fStops">0</b><i>次</i></div>
+  </div>
+
+  <!-- 右侧悬浮按钮组 -->
+  <div class="fab-group">
+    <button class="fab" id="btnLocate" title="定位">◎</button>
+    <button class="fab" id="btnSegment" title="分段保存">⇥</button>
+    <button class="fab" id="btnShare" title="分享">↗</button>
+    <button class="fab" id="btnMore" title="更多">⊞</button>
+  </div>
+
+  <!-- 底部 Tab 栏 -->
+  <nav class="tabbar" id="tabbar">
+    <button class="tab" data-tab="achieve"><span class="tab-ico">✦</span><span>成就</span></button>
+    <button class="tab" data-tab="footprint"><span class="tab-ico">◈</span><span>足迹</span></button>
+    <button class="tab" data-tab="sport"><span class="tab-ico">◐</span><span>运动</span></button>
+    <button class="tab active" data-tab="today"><span class="tab-ico">●</span><span>今天</span></button>
+    <button class="tab" data-tab="history"><span class="tab-ico">▤</span><span>历史</span></button>
+  </nav>
+
+  <!-- ============ 面板层（Tab 内容，默认隐藏，今天=地图无面板） ============ -->
+  <div class="panel-host" id="panelHost">
+
+    <!-- 成就 -->
+    <section class="panel" id="panel-achieve">
+      <div class="panel-head"><h2>成就徽章</h2><span class="panel-sub" id="achieveSummary">已解锁 0 / 6</span></div>
+      <div class="achieve-grid" id="achieveGrid"></div>
+      <div class="panel-foot-note">持续记录，逐步点亮所有徽章</div>
+    </section>
+
+    <!-- 足迹 -->
+    <section class="panel" id="panel-footprint">
+      <div class="panel-head"><h2>我的足迹</h2><span class="panel-sub" id="footprintSummary">共 0 段行程</span></div>
+      <div class="sum-strip">
+        <div><span>累计里程</span><b id="fpDist">0.00 km</b></div>
+        <div><span>累计时长</span><b id="fpDur">0时0分</b></div>
+        <div><span>出行次数</span><b id="fpTrips">0 次</b></div>
       </div>
-      <div class="auto-today">
-        <div class="auto-today-label">今日累计</div>
-        <div class="auto-today-value" id="todayDistance">0.00 km</div>
-        <div class="auto-today-sub" id="segmentDuration">00:00:00</div>
+      <div class="card">
+        <div class="card-title"><span>按日汇总</span><span class="card-subtitle">最近 30 天</span></div>
+        <div class="table-scroll"><table class="data-table" id="fpTable">
+          <thead><tr><th>日期</th><th>里程</th><th>时长</th><th>段数</th></tr></thead>
+          <tbody><tr class="empty-row"><td colspan="4">暂无足迹数据</td></tr></tbody>
+        </table></div>
       </div>
     </section>
 
-    <!-- 控制区 -->
-    <section class="control-panel card">
-      <div class="control-buttons">
-        <button id="btnPause" class="btn btn-warn">❚❚ 暂停记录</button>
-        <button id="btnSegment" class="btn btn-ok">↩ 立即保存分段</button>
-      </div>
-      <div id="gpsInfo" class="gps-info">等待定位权限 · 精度 -- m</div>
-    </section>
-
-    <!-- 实时数据 -->
-    <section class="dashboard">
-      <div class="stat-card card">
-        <div class="stat-label">当前段里程</div>
-        <div class="stat-value red" id="statDistance">0.00 <small>km</small></div>
-      </div>
-      <div class="stat-card card">
-        <div class="stat-label">当前段时长</div>
-        <div class="stat-value" id="statDuration">00:00:00</div>
-      </div>
-      <div class="stat-card card">
-        <div class="stat-label">当前速度</div>
-        <div class="stat-value" id="statSpeed">0.0 <small>km/h</small></div>
-      </div>
-      <div class="stat-card card">
-        <div class="stat-label">轨迹点数</div>
-        <div class="stat-value" id="statPoints">0 <small>个</small></div>
-      </div>
-    </section>
-
-    <!-- 出行方式统计表 -->
-    <section class="card">
-      <div class="card-title">
-        <span>出行方式统计</span>
-        <span class="card-subtitle">当前段</span>
-      </div>
-      <table class="data-table" id="modeTable">
-        <thead>
-          <tr>
-            <th>方式</th>
-            <th>里程</th>
-            <th>时长</th>
-            <th>占比</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr data-mode="walk"><td><span class="dot dot-walk"></span>步行</td><td>0.00 km</td><td>00:00</td><td>0%</td></tr>
-          <tr data-mode="bike"><td><span class="dot dot-bike"></span>骑行</td><td>0.00 km</td><td>00:00</td><td>0%</td></tr>
-          <tr data-mode="drive"><td><span class="dot dot-drive"></span>驾车</td><td>0.00 km</td><td>00:00</td><td>0%</td></tr>
-          <tr data-mode="static"><td><span class="dot dot-static"></span>静止</td><td>0.00 km</td><td>00:00</td><td>0%</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <!-- 历史轨迹列表 -->
-    <section class="card">
-      <div class="card-title">
-        <span>历史轨迹</span>
-        <span class="card-subtitle" id="historyCount">共 0 条</span>
-      </div>
-      <div class="table-scroll">
-        <table class="data-table" id="historyTable">
-          <thead>
-            <tr>
-              <th>日期</th>
-              <th>里程</th>
-              <th>时长</th>
-              <th>主要方式</th>
-            </tr>
-          </thead>
+    <!-- 运动 -->
+    <section class="panel" id="panel-sport">
+      <div class="panel-head"><h2>运动统计</h2><span class="panel-sub">今日出行方式分布</span></div>
+      <div class="card">
+        <div class="card-title"><span>出行方式</span><span class="card-subtitle" id="sportScope">当前段</span></div>
+        <table class="data-table" id="modeTable">
+          <thead><tr><th>方式</th><th>里程</th><th>时长</th><th>占比</th></tr></thead>
           <tbody>
-            <tr class="empty-row"><td colspan="4">暂无记录 · 自动记录已启动，行程结束后会自动保存至此</td></tr>
+            <tr data-mode="walk"><td><span class="dot dot-walk"></span>步行</td><td>0.00 km</td><td>00:00</td><td>0%</td></tr>
+            <tr data-mode="bike"><td><span class="dot dot-bike"></span>骑行</td><td>0.00 km</td><td>00:00</td><td>0%</td></tr>
+            <tr data-mode="drive"><td><span class="dot dot-drive"></span>驾车</td><td>0.00 km</td><td>00:00</td><td>0%</td></tr>
+            <tr data-mode="static"><td><span class="dot dot-static"></span>静止</td><td>0.00 km</td><td>00:00</td><td>0%</td></tr>
           </tbody>
         </table>
       </div>
-    </section>
-
-    <!-- 演示模式（浏览器预览用） -->
-    <section class="card demo-card" id="demoCard">
-      <div class="card-title"><span>预览工具</span><span class="card-subtitle">仅浏览器调试用</span></div>
-      <div class="demo-controls">
-        <label class="switch-row">
-          <span>演示模式（模拟 GPS 轨迹）</span>
-          <input type="checkbox" id="demoToggle">
-        </label>
-        <button id="btnClearAll" class="btn btn-ghost btn-sm">清空所有记录</button>
+      <div class="dashboard">
+        <div class="stat-card card"><div class="stat-label">今日总里程</div><div class="stat-value red" id="sTodayDist">0.00 <small>km</small></div></div>
+        <div class="stat-card card"><div class="stat-label">今日最高时速</div><div class="stat-value" id="sTodayMax">0.0 <small>km/h</small></div></div>
+        <div class="stat-card card"><div class="stat-label">今日移动时长</div><div class="stat-value" id="sTodayMove">0时0分</div></div>
+        <div class="stat-card card"><div class="stat-label">今日停留</div><div class="stat-value" id="sTodayStops">0 <small>次</small></div></div>
       </div>
     </section>
 
-    <footer class="footer">足迹记录 v2.0 自动版 · 本地存储 · 隐私优先</footer>
-  </main>
+    <!-- 历史 -->
+    <section class="panel" id="panel-history">
+      <div class="panel-head"><h2>历史轨迹</h2><span class="panel-sub" id="historyCount">共 0 条</span></div>
+      <div class="card">
+        <div class="table-scroll"><table class="data-table" id="historyTable">
+          <thead><tr><th>日期</th><th>里程</th><th>时长</th><th>主要方式</th></tr></thead>
+          <tbody><tr class="empty-row"><td colspan="4">暂无记录 · 行程结束后自动保存至此</td></tr></tbody>
+        </table></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="btnClearAll">清空所有记录</button>
+      <div class="panel-foot-note">点击地图上的轨迹可回放 · 数据仅存本地</div>
+    </section>
+
+    <!-- 演示工具（挂在历史面板底部） -->
+    <section class="card demo-card" id="demoCard">
+      <div class="card-title"><span>预览工具</span><span class="card-subtitle">仅浏览器调试用</span></div>
+      <div class="demo-controls">
+        <label class="switch-row"><span>演示模式（模拟 GPS 轨迹）</span><input type="checkbox" id="demoToggle"></label>
+      </div>
+    </section>
+  </div>
+
+  <!-- 定位模式切换弹窗 -->
+  <div class="modal-mask" id="modeModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>切换定位记录模式</h3>
+        <button class="modal-close" id="btnModeClose">×</button>
+      </div>
+      <div class="mode-option" data-mode="power">
+        <div class="mode-opt-title">省电模式 <span class="mode-tag" id="tagPower">当前</span></div>
+        <div class="mode-opt-desc">耗电最低，静止时暂停定位，再次移动时约百米后开始定位，移动起点路段可能出现直线。</div>
+      </div>
+      <div class="mode-option" data-mode="smart">
+        <div class="mode-opt-title">智能模式 <span class="mode-tag" id="tagSmart">当前</span></div>
+        <div class="mode-opt-desc">耗电相对较高，静止时低耗电运行，定位记录更及时、完整。</div>
+      </div>
+      <div class="mode-option" data-mode="off">
+        <div class="mode-opt-title">关闭定位 <span class="mode-tag" id="tagOff">当前</span></div>
+        <div class="mode-opt-desc">不消耗电量，关闭定位期间不会记录定位。</div>
+      </div>
+    </div>
+  </div>
 
   <script type="module" src="/src/main.js"></script>
 </body>
