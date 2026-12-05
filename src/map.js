@@ -40,6 +40,48 @@ function scheduleInvalidate() {
   [0, 80, 250, 600, 1200].forEach(ms => setTimeout(() => { if (map) map.invalidateSize(); }, ms));
 }
 
+// 两点间距（米）
+function distM(a, b) {
+  const R = 6371000, rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+  const s = Math.sin(dLat / 2) ** 2 +
+    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+
+// 数字标记图标（蓝底白字，白描边）
+function numberIcon(n) {
+  return L.divIcon({
+    className: 'num-marker',
+    html: '<div class="num-dot">' + n + '</div>',
+    iconSize: [18, 18],
+    iconAnchor: [9, 9]
+  });
+}
+
+// 沿轨迹挑选编号点：按总距离自动分配间隔，最多约 10 个，绑定时间气泡
+function addNumberedMarkers(layer, points) {
+  if (!points || points.length < 2) return;
+  let total = 0;
+  for (let i = 1; i < points.length; i++) total += distM(points[i - 1], points[i]);
+  if (total < 60) return; // 太短不标
+  const interval = Math.max(total / 10, 80);
+  let acc = 0, count = 0;
+  for (let i = 1; i < points.length - 1; i++) {
+    acc += distM(points[i - 1], points[i]);
+    if (acc >= interval) {
+      acc = 0;
+      count += 1;
+      const p = points[i];
+      const t = p.tsLocal ? new Date(p.tsLocal) : (p.ts ? new Date(p.ts) : null);
+      const label = t ? String(t.getHours()).padStart(2, '0') + ':' +
+        String(t.getMinutes()).padStart(2, '0') : '';
+      L.marker([p.lat, p.lng], { icon: numberIcon(count) }).addTo(layer)
+        .bindPopup(label ? '第 ' + count + ' 个途经点 · ' + label : '途经点');
+    }
+  }
+}
+
 export const MapView = {
   init(el, opts = {}) {
     if (map) return map;
@@ -70,6 +112,7 @@ export const MapView = {
   updateLive(points, current) {
     if (!map || !liveLayer) return;
     liveLayer.clearLayers();
+    meMarker = null; // clearLayers 会移除旧标记，重置引用避免操作已移除的图层
     if (points && points.length > 1) {
       const gcj = points.map(p => {
         const c = wgs84ToGcj02(p.lng, p.lat);
@@ -78,6 +121,10 @@ export const MapView = {
       liveLine = L.polyline(gcj, { color: '#ff4d4f', weight: 5, opacity: 0.92, lineCap: 'round' }).addTo(liveLayer);
       // 起点
       L.circleMarker(gcj[0], { radius: 5, color: '#fff', weight: 2, fillColor: '#28c76f', fillOpacity: 1 }).addTo(liveLayer);
+      // 终点（最新位置）
+      L.circleMarker(gcj[gcj.length - 1], { radius: 5, color: '#fff', weight: 2, fillColor: '#ff4d4f', fillOpacity: 1 }).addTo(liveLayer);
+      // 沿线数字编号点（1、2、3…，点击显示时间）
+      addNumberedMarkers(liveLayer, points);
     }
     if (current) {
       const c = wgs84ToGcj02(current.lng, current.lat);
@@ -111,6 +158,8 @@ export const MapView = {
       const gcj = t.points.filter((_, i) => i % Math.max(1, Math.floor(t.points.length / 300)) === 0)
         .map(p => { const c = wgs84ToGcj02(p.lng, p.lat); return [c.lat, c.lng]; });
       L.polyline(gcj, { color: '#4c9aff', weight: 4, opacity: 0.75 }).addTo(historyLayer);
+      // 历史轨迹同样标数字编号点
+      addNumberedMarkers(historyLayer, t.points);
     });
   },
 
