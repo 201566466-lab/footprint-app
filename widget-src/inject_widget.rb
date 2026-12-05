@@ -98,9 +98,17 @@ ta[widget_target.uuid]['SystemCapabilities']['com.apple.ApplicationGroups.iOS'] 
 ta[widget_target.uuid]['CreatedOnToolsVersion'] = '15.0'
 
 # ============ 5. 主 App 嵌入 Widget（Embed App Extensions）============
-embed_phase = app_target.new_build_phase(:app_extension)
+# 用底层 API 创建 CopyFiles phase（dstSubfolderSpec=13 表示 PlugIns 目录）
+embed_phase = project.new(Xcodeproj::Project::Object::PBXCopyFilesBuildPhase)
+embed_phase.name = 'Embed App Extensions'
+embed_phase.dst_subfolder_spec = 13
+embed_phase.build_action_mask = '0101'
+app_target.build_phases << embed_phase
 widget_product_ref = widget_target.product_reference
-embed_phase.add_file_reference(widget_product_ref) if widget_product_ref
+if widget_product_ref
+  build_file = embed_phase.add_file_reference(widget_product_ref)
+  build_file.settings = { 'ATTRIBUTES' => ['RemoveHeadersOnCopy'] }
+end
 
 # App target 依赖 Widget target
 app_target.add_dependency(widget_target)
